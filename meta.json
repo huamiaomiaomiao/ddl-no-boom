@@ -1,0 +1,20 @@
+{
+  "assignment": "creative",
+  "title": "DDL 不爆炸",
+  "authors": ["待填写姓名"],
+  "level": "undergrad",
+  "type": "html",
+  "repo": "https://github.com/huamiaomiaomiao/ddl-no-boom",
+  "date": "2026-12-24",
+  "summary": "面向大学生的任务拆解、避课排期与 DDL 风险雷达，纯前端本地运行，无需登录。",
+  "consent": false,
+  "entry": "index.html",
+  "thumbnail": "assets/cover.png",
+  "tags": ["任务管理", "自动排期", "风险预警", "纯前端"],
+  "links": [
+    {
+      "label": "在线体验",
+      "url": "https://huamiaomiaomiao.github.io/ddl-no-boom/app/"
+    }
+  ]
+}

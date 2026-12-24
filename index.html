@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f4ed" />
+  <meta name="color-scheme" content="light" />
+  <title>DDL 不爆炸 · 把大作业拆成今天能完成的一小步</title>
+  <meta name="description" content="DDL 不爆炸：面向大学生的任务拆解、避课排期与 DDL 风险雷达。AI Introduction 课程小组作品。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="DDL 不爆炸 · 把大作业拆成今天能完成的一小步" />
+  <meta property="og:description" content="自动拆解任务、按课表排期、提前看见 DDL 风险。纯前端，无登录，无后端，数据只留在浏览器。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%2314231b'/%3E%3Cpath d='M50 16l8.7 22.1L82 30l-12.4 20.7L92 59l-24 2.3L62 84l-9.8-21.8L27 76l8.3-22.7L12 40l24.4.6z' fill='%23d9ff63'/%3E%3C/svg%3E" />
+
+  <!--
+    提交课程展前请补全组员姓名与分工，并在全组同意后把 meta.json 的 consent 改为 true；
+    完成后运行 python3 scripts/package-work.py，得到可直接拖入老师仓库的作品目录。
+  -->
+
+  <style>
+    :root {
+      --paper: #f4f4ed;
+      --paper-deep: #ecece2;
+      --surface: #fffefa;
+      --ink: #18231c;
+      --ink-soft: #34433a;
+      --muted: #667168;
+      --line: #deded1;
+      --line-strong: #cfd0c2;
+      --forest: #14231b;
+      --forest-soft: #1f3428;
+      --lime: #d9ff63;
+      --lime-deep: #c2ee43;
+      --lime-wash: #eef9cf;
+      --safe: #16845a;
+      --font: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --numeric: "SF Pro Display", "Avenir Next", "DIN Alternate", "Bahnschrift", "Arial Narrow", sans-serif;
+      --box: 1200px;
+      --radius-lg: 30px;
+      --radius-md: 18px;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 28px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 520px at 84% -8%, rgba(217, 255, 99, .17), transparent 62%),
+        radial-gradient(900px 620px at 4% 100%, rgba(18, 127, 117, .05), transparent 64%),
+        var(--paper);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .32;
+      background-image: radial-gradient(rgba(24, 35, 28, .16) .55px, transparent .55px);
+      background-size: 19px 19px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, .75), transparent 58%);
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p, ul, ol, figure { margin: 0; }
+    ul, ol { padding: 0; }
+    img, svg { display: block; }
+    code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: .9em; }
+    ::selection { background: var(--lime); color: var(--forest); }
+    :focus-visible { outline: 2px solid var(--forest); outline-offset: 4px; }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--forest);
+      font-weight: 700;
+      transform: translateY(-200%);
+      transition: transform .18s var(--ease);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .shell { width: min(var(--box), calc(100% - 56px)); margin-inline: auto; }
+
+    /* ---------- Top bar ---------- */
+    .topbar { padding: 22px 0 20px; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--forest);
+      box-shadow: 0 8px 18px rgba(20, 35, 27, .16);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-name { font-size: 18px; white-space: nowrap; }
+    .brand-name span { color: var(--safe); }
+    .topnav { display: flex; align-items: center; gap: 24px; color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+    .topnav a { transition: color .18s var(--ease); }
+    .topnav a:hover { color: var(--safe); }
+    .topnav .topnav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(255, 254, 250, .6);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(32px, 5.6vw, 72px);
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(880px 460px at 93% 0%, rgba(217, 255, 99, .13), transparent 64%),
+        radial-gradient(600px 420px at 0% 110%, rgba(33, 168, 115, .18), transparent 62%),
+        var(--forest);
+      color: #f7f9f2;
+      isolation: isolate;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .16;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .09) 1px, transparent 1px);
+      background-size: 68px 68px;
+      mask-image: radial-gradient(circle at 86% 20%, #000, transparent 64%);
+      pointer-events: none;
+    }
+    .hero-star {
+      position: absolute;
+      top: -23%;
+      right: -12%;
+      z-index: -1;
+      width: min(58vw, 680px);
+      height: auto;
+      color: var(--lime);
+      opacity: .17;
+      transform: rotate(8deg);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid rgba(217, 255, 99, .28);
+      border-radius: 999px;
+      background: rgba(217, 255, 99, .1);
+      color: var(--lime);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .hero-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(217, 255, 99, .12); }
+    .hero h1 {
+      margin-top: 24px;
+      font-size: clamp(3.35rem, 8.2vw, 6.9rem);
+      font-weight: 800;
+      line-height: .96;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+    .hero h1 .hero-en { color: var(--lime); }
+    .hero-lead {
+      margin-top: 26px;
+      max-width: 17em;
+      color: #f8fbf2;
+      font-size: clamp(1.3rem, 2.1vw, 1.85rem);
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+    .hero-copy {
+      margin-top: 14px;
+      max-width: 43em;
+      color: rgba(247, 249, 242, .68);
+      font-size: 15.5px;
+      line-height: 1.85;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 750;
+      line-height: 1;
+      white-space: nowrap;
+      transition: transform .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-lime { background: var(--lime); color: var(--forest); box-shadow: 0 12px 30px rgba(217, 255, 99, .14); }
+    .btn-lime:hover { background: #e4ff84; }
+    .btn-ghost { border-color: rgba(247, 249, 242, .22); color: #f7f9f2; }
+    .btn-ghost:hover { border-color: rgba(247, 249, 242, .55); background: rgba(255, 255, 255, .05); }
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 42px;
+      margin-top: 50px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(247, 249, 242, .12);
+      list-style: none;
+    }
+    .hero-facts li { display: flex; align-items: baseline; gap: 8px; }
+    .hero-facts b { color: var(--lime); font-family: var(--numeric); font-size: 22px; line-height: 1; letter-spacing: -.03em; }
+    .hero-facts span { color: rgba(247, 249, 242, .58); font-size: 12.5px; letter-spacing: .02em; }
+
+    /* ---------- Sections ---------- */
+    .section { margin-top: clamp(64px, 8vw, 108px); }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 26px;
+    }
+    .section h2 {
+      font-size: clamp(1.75rem, 3.1vw, 2.65rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+    .section-note { max-width: 36em; color: var(--muted); font-size: 14.5px; line-height: 1.7; text-align: right; }
+    .section-meta { color: var(--muted); font-size: 13px; }
+
+    /* ---------- Highlights ---------- */
+    .highlight-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .highlight {
+      display: flex;
+      flex-direction: column;
+      min-height: 235px;
+      padding: 26px 25px 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      transition: transform .22s var(--ease), border-color .22s var(--ease), background .22s var(--ease);
+    }
+    .highlight:hover { transform: translateY(-3px); border-color: var(--line-strong); background: #fffffc; }
+    .highlight-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--lime-wash);
+      color: var(--forest);
+    }
+    .highlight-icon svg { width: 22px; height: 22px; }
+    .highlight h3 { margin-top: 22px; font-size: 19px; font-weight: 750; letter-spacing: -.025em; }
+    .highlight p { margin-top: 9px; color: var(--muted); font-size: 14.5px; line-height: 1.78; }
+    .highlight-foot { margin-top: auto; padding-top: 22px; color: var(--safe); font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      list-style: none;
+    }
+    .feature-pills li {
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 254, 250, .58);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* ---------- Browser frame / screenshots ---------- */
+    .browser {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: 0 18px 50px rgba(24, 35, 28, .07);
+    }
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper-deep);
+    }
+    .browser-dots { display: flex; gap: 6px; flex: 0 0 auto; }
+    .browser-dots i { width: 8px; height: 8px; border-radius: 50%; background: #c4c5b8; }
+    .browser-url {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 5px 12px;
+      border: 1px solid rgba(24, 35, 28, .06);
+      border-radius: 7px;
+      background: rgba(255, 254, 250, .72);
+      color: var(--muted);
+      font-size: 11.5px;
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .browser img { width: 100%; height: auto; }
+    .shot-caption { margin-top: 10px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+    .shot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+
+    /* ---------- How it works ---------- */
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; list-style: none; }
+    .step { border-top: 1px solid var(--line-strong); padding-top: 18px; }
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--forest);
+      color: var(--lime);
+      font-family: var(--numeric);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .step h3 { margin-top: 16px; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+    .step p { margin-top: 7px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+
+    /* ---------- Team ---------- */
+    .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .team-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .team-role { color: var(--safe); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+    .team-card h3 { margin-top: 14px; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
+    .team-card p:last-child { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+    /* ---------- Source ---------- */
+    .source-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+      align-items: center;
+      gap: 32px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line-strong);
+    }
+    .source-panel h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
+    .source-panel .source-copy { max-width: 34em; margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .source-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .source-label { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .source-url {
+      display: block;
+      margin-top: 7px;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      word-break: break-all;
+      transition: color .18s var(--ease);
+    }
+    .source-url:hover { color: var(--safe); }
+    .source-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn-sm { min-height: 40px; padding: 0 15px; font-size: 13px; }
+    .btn-dark { background: var(--forest); color: var(--lime); }
+    .btn-dark:hover { background: var(--forest-soft); }
+    .btn-light { border-color: var(--line-strong); background: var(--paper); color: var(--ink); }
+
+    /* ---------- Footer ---------- */
+    .footer { margin-top: clamp(64px, 8vw, 96px); border-top: 1px solid var(--line); }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 0 34px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+    .footer strong { color: var(--ink-soft); font-weight: 700; }
+    .footer-local { display: inline-flex; align-items: center; gap: 7px; }
+    .footer-local i { width: 6px; height: 6px; border-radius: 50%; background: var(--safe); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px) {
+      .highlight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; }
+      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .source-panel { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: min(var(--box), calc(100% - 32px)); }
+      .topbar { padding: 16px 0 14px; }
+      .topnav a:not(.topnav-cta) { display: none; }
+      .topnav { gap: 12px; }
+      .brand-name { font-size: 16px; }
+      .hero { border-radius: 24px; }
+      .hero-star { top: -8%; right: -30%; width: 100vw; opacity: .13; }
+      .hero h1 { font-size: clamp(3.35rem, 16.4vw, 4.4rem); }
+      .hero h1 .hero-cn { display: block; }
+      .hero-copy { font-size: 14.5px; }
+      .hero-facts { gap: 12px 26px; margin-top: 36px; }
+      .section-head { display: block; }
+      .section-note { margin-top: 10px; text-align: left; }
+      .highlight-grid, .shot-grid, .steps, .team-grid { grid-template-columns: 1fr; }
+      .highlight { min-height: 0; }
+      .step { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; border-top: 0; border-left: 1px solid var(--line-strong); padding: 0 0 0 18px; }
+      .step-num { grid-row: span 2; }
+      .step h3 { margin-top: 2px; }
+      .step p { grid-column: 2; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .footer-inner { display: block; }
+      .footer-inner > * + * { margin-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top" aria-label="DDL 不爆炸 · 返回页首">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none">
+            <path d="M50 16l8.7 22.1L82 30l-12.4 20.7L92 59l-24 2.3L62 84l-9.8-21.8L27 76l8.3-22.7L12 40l24.4.6z" fill="#d9ff63"/>
+          </svg>
+        </span>
+        <span class="brand-name">DDL <span>不爆炸</span></span>
+      </a>
+      <nav class="topnav" aria-label="页面导航">
+        <a href="#highlights">作品亮点</a>
+        <a href="#preview">界面预览</a>
+        <a href="#team">小组分工</a>
+        <a class="topnav-cta" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noopener">项目源码 ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="shell" id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <svg class="hero-star" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M50 9l10.6 27L90 26l-15.2 25.4L99 60l-29.3 2.8L75 88l-25-15.4L25 88l5.3-25.2L1 60l24.2-8.6L10 26l29.4 10z" stroke="currentColor" stroke-width=".65"/>
+        </svg>
+
+        <p class="hero-badge"><i aria-hidden="true"></i>AI 创意项目 · 本科小组作品</p>
+        <h1 id="hero-title"><span class="hero-en">DDL</span> <span class="hero-cn">不爆炸</span></h1>
+        <p class="hero-lead">把大作业拆成今天能完成的一小步。</p>
+        <p class="hero-copy">自动拆解任务、按课表和精力排期、提前看见 DDL 风险；来不及的时候，再给你一份能执行的急救方案。无需登录、无需后端，所有数据只留在你的浏览器。</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-lime" href="app/">点我试试交互 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noopener">查看项目仓库 <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <ul class="hero-facts" aria-label="项目特点">
+          <li><b>0</b><span>需要登录</span></li>
+          <li><b>0</b><span>后端或外部服务</span></li>
+          <li><b>100%</b><span>数据留在本机</span></li>
+        </ul>
+      </section>
+
+      <section class="section" id="highlights" aria-labelledby="highlights-title">
+        <div class="section-head">
+          <h2 id="highlights-title">作品亮点</h2>
+          <p class="section-note">从“知道要做什么”到“今天先做哪一步”，只差一次自动拆解。</p>
+        </div>
+
+        <div class="highlight-grid">
+          <article class="highlight">
+            <span class="highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="6" height="6" rx="1.2"/>
+                <rect x="14" y="14" width="6" height="6" rx="1.2"/>
+                <path d="M10 7h4a3 3 0 013 3v4M14 17h-4a3 3 0 01-3-3v-4"/>
+              </svg>
+            </span>
+            <h3>自动拆解</h3>
+            <p>输入课程、截止时间、交付物与要求原文，系统把大作业拆成带前置依赖、预计时长和完成标准的小步骤。</p>
+            <p class="highlight-foot">5 类任务模板 · 15–60 分钟粒度</p>
+          </article>
+
+          <article class="highlight">
+            <span class="highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="5" width="17" height="15" rx="2.4"/>
+                <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/>
+                <path d="M8 13h2M11 13h2M14 13h2M8 16.5h2M11 16.5h2"/>
+              </svg>
+            </span>
+            <h3>避课排期</h3>
+            <p>结合课表、高效时段、每日上限与学习风格，把深度任务放进整块时间，把碎片任务填进课间，并给返工留出缓冲。</p>
+            <p class="highlight-foot">硬约束 · 前置依赖 · 返工缓冲</p>
+          </article>
+
+          <article class="highlight">
+            <span class="highlight-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8.4"/>
+                <circle cx="12" cy="12" r="4.6"/>
+                <path d="M12 12l5.5-3.7"/>
+                <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <h3>DDL 风险雷达</h3>
+            <p>红 / 黄 / 绿三档风险、未来 7 天压力预测、DDL 扎堆与逾期提醒；时间不够时，用急救重排和双方案对比重新分配。</p>
+            <p class="highlight-foot">风险分数 · 压力预测 · 逾期顺延</p>
+          </article>
+        </div>
+
+        <ul class="feature-pills" aria-label="更多功能">
+          <li>双方案对比</li>
+          <li>急救重排</li>
+          <li>周复盘</li>
+          <li>课表与节奏配置</li>
+          <li>本地存储</li>
+        </ul>
+      </section>
+
+      <section class="section" id="preview" aria-labelledby="preview-title">
+        <div class="section-head">
+          <h2 id="preview-title">界面预览</h2>
+          <p class="section-note">首次打开自带课表、任务与拆解示例，不用注册，也不用准备数据。</p>
+        </div>
+
+        <figure class="shot">
+          <div class="browser">
+            <div class="browser-bar" aria-hidden="true">
+              <span class="browser-dots"><i></i><i></i><i></i></span>
+              <span class="browser-url">ddl-no-boom · 今日救援</span>
+            </div>
+            <img src="assets/app-today.png" alt="「今日救援」界面：左侧是学习控制台导航，中间是今日行动卡片与完成标准，右侧是本周节奏和压力信息。" width="1440" height="1000" loading="lazy" />
+          </div>
+          <figcaption class="shot-caption">今日救援：先告诉你今天做什么、每步要多久，以及做到什么算完成。</figcaption>
+        </figure>
+
+        <div class="shot-grid">
+          <figure class="shot">
+            <div class="browser">
+              <div class="browser-bar" aria-hidden="true">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url">ddl-no-boom · DDL 风险雷达</span>
+              </div>
+              <img src="assets/app-radar.png" alt="「DDL 风险雷达」界面：每个任务的红黄绿风险等级、风险分数条与风险备注。" width="1440" height="1000" loading="lazy" />
+            </div>
+            <figcaption class="shot-caption">风险雷达</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="browser">
+              <div class="browser-bar" aria-hidden="true">
+                <span class="browser-dots"><i></i><i></i><i></i></span>
+                <span class="browser-url">ddl-no-boom · 周计划</span>
+              </div>
+              <img src="assets/app-week.png" alt="「周计划」界面：08:00 到 23:00 的 7 天时间块地图，区分深度任务、碎片任务、课程时间与缓冲。" width="1440" height="1000" loading="lazy" />
+            </div>
+            <figcaption class="shot-caption">周计划</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="section-head">
+          <h2 id="how-title">从录入到收工，四步</h2>
+          <p class="section-note">所有计算都在浏览器里完成，关掉页面也不会丢数据。</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>录入任务</h3>
+            <p>写清名称、课程、截止时间与交付物；作业要求可以直接粘贴，系统按关键词识别论文、编程、展示或复习。</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>自动拆解与排期</h3>
+            <p>生成有前置依赖的步骤清单，避开课程时间，在高效时段里寻找连续时间块，并为高返工步骤留缓冲。</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>每天看今日救援</h3>
+            <p>只关注今天必须推进的步骤，完成后记录实际用时；进度落后会自动顺延下游步骤并触发提醒。</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">4</span>
+            <h3>来不及就急救</h3>
+            <p>在风险雷达里对比急救前后、采用双方案；周末看复盘，再调整课表、专注时长与学习风格。</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section" id="team" aria-labelledby="team-title">
+        <div class="section-head">
+          <h2 id="team-title">小组分工</h2>
+          <p class="section-note">调研、设计、实现与展示都有明确负责人，代码与说明保持可复核。</p>
+        </div>
+
+        <!-- 请将四张卡片中的占位姓名和分工替换为真实内容；组员人数不同可增删卡片。
+             经本人同意后，也可在卡片中加入对应的 GitHub 主页链接。 -->
+        <div class="team-grid">
+          <article class="team-card">
+            <p class="team-role">调研与需求</p>
+            <h3>待填写姓名</h3>
+            <p>负责任务场景调研、需求梳理与典型作业样本整理。</p>
+          </article>
+          <article class="team-card">
+            <p class="team-role">产品与交互</p>
+            <h3>待填写姓名</h3>
+            <p>负责信息结构、视觉方向、关键流程与页面文案。</p>
+          </article>
+          <article class="team-card">
+            <p class="team-role">前端实现</p>
+            <h3>待填写姓名</h3>
+            <p>负责拆解与排期逻辑、页面实现、本地存储与测试。</p>
+          </article>
+          <article class="team-card">
+            <p class="team-role">测试与展示</p>
+            <h3>待填写姓名</h3>
+            <p>负责验收用例、演示路线、课堂汇报与提交材料整理。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="source" aria-labelledby="source-title">
+        <div class="source-panel">
+          <div>
+            <h2 id="source-title">完整源码</h2>
+            <p class="source-copy">页面、排期逻辑与示例数据都在 GitHub 仓库里。纯静态 HTML / CSS / JavaScript，无框架、无构建步骤、无 CDN；克隆后直接打开 <code>index.html</code> 就能运行。</p>
+          </div>
+          <div class="source-card">
+            <p class="source-label">GitHub Repository</p>
+            <a class="source-url" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noopener">https://github.com/huamiaomiaomiao/ddl-no-boom ↗</a>
+            <div class="source-actions">
+              <a class="btn btn-dark btn-sm" href="app/">在线体验 <span aria-hidden="true">→</span></a>
+              <a class="btn btn-light btn-sm" href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <p><strong>AI Introduction（人工智能概论）</strong> · 2026 秋季学期 · 本科小组作品</p>
+      <p class="footer-local"><i aria-hidden="true"></i>无账号 · 无追踪 · 数据只保存在本机浏览器</p>
+    </div>
+  </footer>
+</body>
+</html>
