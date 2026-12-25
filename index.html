@@ -13,11 +13,6 @@
   <meta property="og:description" content="自动拆解任务、按课表排期、提前看见 DDL 风险。纯前端，无登录，无后端，数据只留在浏览器。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%2314231b'/%3E%3Cpath d='M50 16l8.7 22.1L82 30l-12.4 20.7L92 59l-24 2.3L62 84l-9.8-21.8L27 76l8.3-22.7L12 40l24.4.6z' fill='%23d9ff63'/%3E%3C/svg%3E" />
 
-  <!--
-    提交课程展前请补全组员姓名与分工，并在全组同意后把 meta.json 的 consent 改为 true；
-    完成后运行 python3 scripts/package-work.py，得到可直接拖入老师仓库的作品目录。
-  -->
-
   <style>
     :root {
       --paper: #f4f4ed;
@@ -353,53 +348,6 @@
     .step h3 { margin-top: 16px; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
     .step p { margin-top: 7px; color: var(--muted); font-size: 14px; line-height: 1.75; }
 
-    /* ---------- Team ---------- */
-    .team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .team-card {
-      padding: 20px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      background: var(--surface);
-    }
-    .team-role { color: var(--safe); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
-    .team-card h3 { margin-top: 14px; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
-    .team-card p:last-child { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.7; }
-
-    /* ---------- Source ---------- */
-    .source-panel {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
-      align-items: center;
-      gap: 32px;
-      padding-top: 26px;
-      border-top: 1px solid var(--line-strong);
-    }
-    .source-panel h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
-    .source-panel .source-copy { max-width: 34em; margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.8; }
-    .source-card {
-      padding: 18px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      background: var(--surface);
-    }
-    .source-label { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-    .source-url {
-      display: block;
-      margin-top: 7px;
-      color: var(--ink);
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.5;
-      word-break: break-all;
-      transition: color .18s var(--ease);
-    }
-    .source-url:hover { color: var(--safe); }
-    .source-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .btn-sm { min-height: 40px; padding: 0 15px; font-size: 13px; }
-    .btn-dark { background: var(--forest); color: var(--lime); }
-    .btn-dark:hover { background: var(--forest-soft); }
-    .btn-light { border-color: var(--line-strong); background: var(--paper); color: var(--ink); }
-
     /* ---------- Footer ---------- */
     .footer { margin-top: clamp(64px, 8vw, 96px); border-top: 1px solid var(--line); }
     .footer-inner {
@@ -421,8 +369,6 @@
     @media (max-width: 980px) {
       .highlight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; }
-      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .source-panel { grid-template-columns: 1fr; }
     }
     @media (max-width: 760px) {
       .shell { width: min(var(--box), calc(100% - 32px)); }
@@ -438,13 +384,12 @@
       .hero-facts { gap: 12px 26px; margin-top: 36px; }
       .section-head { display: block; }
       .section-note { margin-top: 10px; text-align: left; }
-      .highlight-grid, .shot-grid, .steps, .team-grid { grid-template-columns: 1fr; }
+      .highlight-grid, .shot-grid, .steps { grid-template-columns: 1fr; }
       .highlight { min-height: 0; }
       .step { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; border-top: 0; border-left: 1px solid var(--line-strong); padding: 0 0 0 18px; }
       .step-num { grid-row: span 2; }
       .step h3 { margin-top: 2px; }
       .step p { grid-column: 2; }
-      .team-grid { grid-template-columns: 1fr 1fr; }
       .footer-inner { display: block; }
       .footer-inner > * + * { margin-top: 8px; }
     }
@@ -470,8 +415,7 @@
       <nav class="topnav" aria-label="页面导航">
         <a href="#highlights">作品亮点</a>
         <a href="#preview">界面预览</a>
-        <a href="#team">小组分工</a>
-        <a class="topnav-cta" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noopener">项目源码 ↗</a>
+        <a class="topnav-cta" href="app/">立即体验 ↗</a>
       </nav>
     </div>
   </header>
@@ -490,7 +434,7 @@
 
         <div class="hero-actions">
           <a class="btn btn-lime" href="app/">点我试试交互 <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noopener">查看项目仓库 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="#preview">查看界面预览 <span aria-hidden="true">↓</span></a>
         </div>
 
         <ul class="hero-facts" aria-label="项目特点">
@@ -628,54 +572,6 @@
         </ol>
       </section>
 
-      <section class="section" id="team" aria-labelledby="team-title">
-        <div class="section-head">
-          <h2 id="team-title">小组分工</h2>
-          <p class="section-note">调研、设计、实现与展示都有明确负责人，代码与说明保持可复核。</p>
-        </div>
-
-        <!-- 请将四张卡片中的占位姓名和分工替换为真实内容；组员人数不同可增删卡片。
-             经本人同意后，也可在卡片中加入对应的 GitHub 主页链接。 -->
-        <div class="team-grid">
-          <article class="team-card">
-            <p class="team-role">调研与需求</p>
-            <h3>待填写姓名</h3>
-            <p>负责任务场景调研、需求梳理与典型作业样本整理。</p>
-          </article>
-          <article class="team-card">
-            <p class="team-role">产品与交互</p>
-            <h3>待填写姓名</h3>
-            <p>负责信息结构、视觉方向、关键流程与页面文案。</p>
-          </article>
-          <article class="team-card">
-            <p class="team-role">前端实现</p>
-            <h3>待填写姓名</h3>
-            <p>负责拆解与排期逻辑、页面实现、本地存储与测试。</p>
-          </article>
-          <article class="team-card">
-            <p class="team-role">测试与展示</p>
-            <h3>待填写姓名</h3>
-            <p>负责验收用例、演示路线、课堂汇报与提交材料整理。</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="source" aria-labelledby="source-title">
-        <div class="source-panel">
-          <div>
-            <h2 id="source-title">完整源码</h2>
-            <p class="source-copy">页面、排期逻辑与示例数据都在 GitHub 仓库里。纯静态 HTML / CSS / JavaScript，无框架、无构建步骤、无 CDN；克隆后直接打开 <code>index.html</code> 就能运行。</p>
-          </div>
-          <div class="source-card">
-            <p class="source-label">GitHub Repository</p>
-            <a class="source-url" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noopener">https://github.com/huamiaomiaomiao/ddl-no-boom ↗</a>
-            <div class="source-actions">
-              <a class="btn btn-dark btn-sm" href="app/">在线体验 <span aria-hidden="true">→</span></a>
-              <a class="btn btn-light btn-sm" href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   </main>
 

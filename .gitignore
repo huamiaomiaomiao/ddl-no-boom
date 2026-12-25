@@ -1,8 +1,0 @@
-.DS_Store
-node_modules/
-__pycache__/
-*.pyc
-*.log
-
-# 由 scripts/package-work.py 生成的提交包，按需保留或忽略
-course-submission/
