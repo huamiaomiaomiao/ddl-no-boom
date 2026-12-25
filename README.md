@@ -7,7 +7,7 @@
 - 展示页：<https://huamiaomiaomiao.github.io/ddl-no-boom/>
 - 立即体验：<https://huamiaomiaomiao.github.io/ddl-no-boom/app/>
 
-![今日救援界面](assets/app-today.png)
+![今日救援界面](https://huamiaomiaomiao.github.io/ddl-no-boom/assets/app-today-readme.jpg)
 
 ## 主要功能
 
