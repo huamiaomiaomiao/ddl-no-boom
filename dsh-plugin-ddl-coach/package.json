@@ -1,0 +1,47 @@
+{
+  "name": "dsh-plugin-ddl-coach",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness 的 DDL 不爆炸入口：左侧栏内嵌学习控制台，并提供行为分析、目标预测与 DDL 急救工具。",
+  "author": "DDL 不爆炸",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "cordis.patch.yml",
+    "README.md",
+    "icon.svg"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "behavior-analysis",
+    "goal-planning",
+    "ddl",
+    "study-coach"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.5"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "license": "MIT"
+}

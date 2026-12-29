@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DDL 不爆炸：面向大学生的学习节奏控制台。把截止日期拆成今天能完成的小步，结合课表自动排期，并用真实投入校准下一次计划。">
+  <meta property="og:title" content="DDL 不爆炸 · 学习节奏控制台">
+  <meta property="og:description" content="把 DDL 拆小，把今天过好。AI 创意项目 · 本科五小组。">
+  <meta property="og:image" content="assets/cover.jpg">
+  <title>DDL 不爆炸 · 学习节奏控制台</title>
+  <style>
+    :root {
+      --forest: #0d2117;
+      --forest-2: #153326;
+      --forest-3: #234d37;
+      --lime: #d9ff63;
+      --lime-2: #b9df3a;
+      --cream: #f6f5ed;
+      --surface: #fffef9;
+      --ink: #16271e;
+      --muted: #647269;
+      --line: #dde5d7;
+      --white: #fffef8;
+      --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      --mono: "Cascadia Code", "Consolas", monospace;
+      --wrap: 1180px;
+      --shadow: 0 30px 80px rgba(13, 33, 23, .14);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    .wrap { width: min(var(--wrap), calc(100% - 48px)); margin: 0 auto; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--lime-2); }
+    .hero .eyebrow, .community .eyebrow, .final .eyebrow { color: rgba(224, 238, 219, .55); }
+    .hero .eyebrow::before, .community .eyebrow::before, .final .eyebrow::before { background: var(--lime); }
+
+    /* Header */
+    header { position: sticky; z-index: 100; top: 0; background: rgba(246, 245, 237, .9); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(22, 39, 30, .08); }
+    .nav { min-height: 76px; display: flex; align-items: center; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 800; letter-spacing: -.035em; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: var(--lime); color: var(--forest); }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand small { display: block; margin-top: 1px; color: var(--muted); font-family: var(--mono); font-size: 8px; font-weight: 500; letter-spacing: .09em; }
+    .brand span:last-child { line-height: 1.15; }
+    .nav-links { margin-left: auto; display: flex; align-items: center; gap: 24px; color: var(--muted); font-size: 13px; }
+    .nav-links a { text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 0 15px; border-radius: 9px; background: var(--forest); color: var(--white) !important; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .nav-cta:hover { background: var(--forest-2); }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 11px; text-decoration: none; font-size: 14px; font-weight: 700; transition: transform .2s, background .2s, border-color .2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-lime { background: var(--lime); color: var(--forest); }
+    .btn-ghost { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .04); color: var(--white); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, .09); }
+    .btn-dark { background: var(--forest); color: var(--white); }
+    .btn-outline { border-color: var(--line); background: var(--surface); color: var(--ink); }
+    .btn-outline:hover { border-color: #b9c9b4; }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 84px 0 0; color: var(--white); background: radial-gradient(900px 620px at 84% 6%, rgba(217, 255, 99, .13), transparent 64%), radial-gradient(720px 600px at 4% 102%, rgba(217, 255, 99, .08), transparent 68%), var(--forest); }
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 76px 76px; mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 86%); }
+    .hero::after { content: ""; position: absolute; width: 880px; height: 880px; right: -330px; top: -480px; border: 1px solid rgba(217,255,99,.18); border-radius: 50%; pointer-events: none; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 54px; align-items: center; }
+    .hero-copy { padding-bottom: 24px; }
+    .hero h1 { margin: 20px 0 20px; font-size: clamp(72px, 9vw, 118px); font-weight: 800; line-height: .91; letter-spacing: -.07em; }
+    .hero h1 em { display: block; color: var(--lime); font-style: normal; }
+    .hero-lead { max-width: 510px; margin: 0 0 28px; color: rgba(230, 240, 226, .78); font-size: 17px; line-height: 1.9; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .hero-tags span { display: inline-flex; align-items: center; gap: 7px; color: rgba(225, 237, 220, .55); font-family: var(--mono); font-size: 10px; letter-spacing: .03em; }
+    .hero-tags span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+    .hero-art { position: relative; }
+    .browser { position: relative; background: #e9eae0; border: 1px solid rgba(255,255,255,.2); border-radius: 19px; padding: 10px; box-shadow: 0 38px 90px rgba(0,0,0,.38); transform: rotate(.8deg); transition: transform .5s; }
+    .browser:hover { transform: rotate(0) translateY(-5px); }
+    .browser-bar { height: 28px; display: flex; align-items: center; gap: 7px; padding: 0 4px 0 5px; }
+    .browser-dots { display: flex; gap: 5px; }
+    .browser-dots i { width: 7px; height: 7px; border-radius: 50%; background: #c5c9bc; }
+    .browser-url { flex: 1; margin-left: 5px; height: 19px; display: flex; align-items: center; padding: 0 9px; border-radius: 5px; background: rgba(255,255,255,.72); color: #778279; font-family: var(--mono); font-size: 8px; }
+    .browser img { width: 100%; border-radius: 10px; background: var(--cream); }
+    .float-card { position: absolute; z-index: 2; padding: 11px 13px; border: 1px solid rgba(255,255,255,.4); border-radius: 12px; background: rgba(255,254,249,.97); box-shadow: 0 18px 42px rgba(0,0,0,.25); color: var(--ink); }
+    .float-card small { display: block; margin-bottom: 3px; color: var(--muted); font-size: 9px; }
+    .float-card strong { font-size: 15px; letter-spacing: -.03em; }
+    .float-card em { color: var(--lime-2); font-style: normal; }
+    .float-one { left: -18px; bottom: 54px; }
+    .float-two { right: -12px; top: 38px; }
+    .float-two strong { font-size: 24px; }
+    .hero-image-label { position: absolute; left: 15px; bottom: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 5px; background: rgba(13,33,23,.88); color: var(--lime); font-family: var(--mono); font-size: 8px; letter-spacing: .04em; }
+    .hero-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 64px; padding: 28px 0 34px; border-top: 1px solid rgba(255,255,255,.12); }
+    .hero-stat strong { display: block; color: var(--white); font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+    .hero-stat span { display: block; margin-top: 8px; color: rgba(224, 237, 220, .5); font-family: var(--mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+
+    /* Sections */
+    .section { padding: 108px 0; }
+    .section-head { display: grid; grid-template-columns: 1.15fr .85fr; gap: 60px; align-items: end; margin-bottom: 48px; }
+    .section-head h2 { margin: 16px 0 0; font-size: clamp(40px, 5vw, 62px); font-weight: 800; line-height: 1.08; letter-spacing: -.055em; }
+    .section-head p { max-width: 360px; margin: 0 0 4px; color: var(--muted); font-size: 15px; line-height: 1.85; }
+
+    /* Why */
+    .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .why-card { min-height: 290px; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,.55); display: flex; flex-direction: column; }
+    .why-index { color: #cfdcc6; font-family: var(--mono); font-size: 50px; font-weight: 500; line-height: 1; }
+    .why-card h3 { margin: 32px 0 10px; font-size: 21px; line-height: 1.35; letter-spacing: -.03em; }
+    .why-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.85; }
+    .audience { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 28px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.42); }
+    .audience-label { color: var(--forest-3); font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .audience-items { display: flex; flex-wrap: wrap; gap: 8px 10px; color: var(--muted); font-size: 13px; }
+    .audience-items span { padding: 4px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+    .why-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 26px; }
+    .media-frame { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+    .media-frame img { width: 100%; height: auto; display: block; }
+    .media-caption { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding: 15px 18px 17px; }
+    .media-caption strong { display: block; font-size: 14px; line-height: 1.45; letter-spacing: -.01em; }
+    .media-caption span { display: block; margin-top: 4px; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: .05em; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 58px; align-items: center; margin-top: 46px; }
+    .split-copy .eyebrow { margin-bottom: 4px; }
+    .split-copy h3 { margin: 13px 0 11px; font-size: clamp(29px, 3.4vw, 42px); line-height: 1.12; letter-spacing: -.045em; }
+    .split-copy p { max-width: 470px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
+    .split-copy .btn { margin-top: 20px; }
+    .feature-spotlight { margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--line); }
+
+    /* Features */
+    .features-section { padding-top: 34px; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature-card { min-height: 248px; padding: 27px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); display: flex; flex-direction: column; transition: transform .25s, box-shadow .25s; }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .feature-card--lead { background: var(--forest); border-color: var(--forest); color: var(--white); }
+    .feature-card--lead .feature-num, .feature-card--lead h3 { color: var(--lime); }
+    .feature-card--lead p { color: rgba(225, 238, 220, .68); }
+    .feature-card--lead .feature-tag { background: rgba(217,255,99,.12); color: var(--lime); }
+    .feature-num { color: #cfdcc6; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; }
+    .feature-card h3 { margin: 24px 0 9px; font-size: 20px; letter-spacing: -.03em; }
+    .feature-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .feature-tag { align-self: flex-start; margin-top: auto; padding: 4px 7px; border-radius: 4px; background: rgba(185,223,58,.16); color: #617d28; font-family: var(--mono); font-size: 8px; letter-spacing: .04em; }
+
+    /* Community */
+    .community { position: relative; overflow: hidden; padding: 108px 0; background: radial-gradient(820px 520px at 88% 12%, rgba(217,255,99,.13), transparent 64%), var(--forest); color: var(--white); }
+    .community::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 70px 70px; pointer-events: none; }
+    .community-grid { position: relative; z-index: 1; display: grid; grid-template-columns: .86fr 1.14fr; gap: 65px; align-items: center; }
+    .community h2 { margin: 16px 0 18px; font-size: clamp(40px, 4.5vw, 58px); line-height: 1.08; letter-spacing: -.055em; }
+    .community-copy > p { margin: 0 0 24px; color: rgba(225, 238, 220, .7); font-size: 15px; line-height: 1.9; }
+    .checklist { display: grid; gap: 10px; margin: 0 0 29px; padding: 0; list-style: none; color: rgba(230, 240, 226, .8); font-size: 14px; }
+    .checklist li { display: flex; gap: 10px; align-items: flex-start; }
+    .checklist li::before { content: "✓"; color: var(--lime); font-weight: 700; }
+    .community-visual { position: relative; margin: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; background: var(--cream); box-shadow: 0 30px 80px rgba(0,0,0,.28); }
+    .community-visual img { width: 100%; height: auto; display: block; }
+    .community-badge { position: absolute; left: 16px; bottom: 15px; padding: 6px 9px; border-radius: 6px; background: rgba(13,33,23,.88); color: var(--lime); font-family: var(--mono); font-size: 8px; letter-spacing: .04em; }
+
+    /* Gallery */
+
+    /* Engineering */
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 18px; padding: 20px 22px; border-radius: 16px; background: var(--forest); color: var(--lime); font-family: var(--mono); font-size: 12px; }
+    .flow b { padding: 7px 10px; border: 1px solid rgba(217,255,99,.25); border-radius: 7px; font-weight: 500; }
+    .flow i { color: rgba(225,238,220,.45); font-style: normal; }
+    .engineering-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .eng-card { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.55); }
+    .eng-card h3 { margin: 0 0 9px; font-size: 18px; letter-spacing: -.02em; }
+    .eng-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .eng-card code { padding: 2px 5px; border-radius: 4px; background: var(--cream); color: var(--forest-3); font-family: var(--mono); font-size: 11px; }
+    .proof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .proof-card { padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .proof-card h3 { margin: 0 0 12px; font-size: 16px; letter-spacing: -.02em; }
+    .proof-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .proof-list li { display: flex; gap: 8px; }
+    .proof-list li::before { content: "✓"; color: #829b38; font-weight: 700; }
+    .ai-note { margin-top: 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--cream); color: var(--muted); font-size: 13px; line-height: 1.85; }
+    .ai-note strong { color: var(--ink); }
+
+    /* Team */
+    .team-section { padding-top: 34px; }
+    .team-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .team-card { padding: 24px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .team-avatar { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--forest); color: var(--lime); font-size: 17px; font-weight: 700; }
+    .team-card strong { display: block; margin: 18px 0 6px; font-size: 15px; }
+    .team-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .team-card small { display: block; margin-top: 15px; color: #8c9a90; font-family: var(--mono); font-size: 8px; letter-spacing: .05em; }
+
+    /* Final */
+    .final { position: relative; overflow: hidden; padding: 104px 0 108px; background: radial-gradient(760px 520px at 88% 20%, rgba(217,255,99,.15), transparent 65%), var(--forest); color: var(--white); }
+    .final::before { content: ""; position: absolute; width: 760px; height: 760px; right: -280px; bottom: -510px; border: 1px solid rgba(217,255,99,.18); border-radius: 50%; pointer-events: none; }
+    .final-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.1fr .9fr; gap: 60px; align-items: end; }
+    .final h2 { margin: 16px 0 18px; font-size: clamp(44px, 5.5vw, 70px); line-height: 1.04; letter-spacing: -.06em; }
+    .final p { max-width: 490px; margin: 0 0 27px; color: rgba(225, 238, 220, .65); font-size: 15px; line-height: 1.85; }
+    .final-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .final-cover { position: relative; margin: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 18px; background: rgba(255,255,255,.04); box-shadow: 0 26px 70px rgba(0,0,0,.25); align-self: end; }
+    .final-cover img { width: 100%; height: auto; display: block; }
+    .final-cover figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 13px 16px; color: rgba(224,237,220,.55); font-size: 11px; }
+    .final-cover figcaption span { color: var(--lime); font-family: var(--mono); font-size: 9px; }
+
+    /* Footer */
+    footer { padding: 34px 0 28px; background: var(--cream); }
+    .footer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; }
+    .footer-top p { max-width: 390px; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 24px; color: var(--muted); font-size: 12px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 15px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); color: #91a094; font-family: var(--mono); font-size: 9px; letter-spacing: .04em; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .nav-cta { margin-left: auto; }
+      .hero { padding-top: 64px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 42px; }
+      .hero-lead { max-width: 650px; }
+      .hero-art { max-width: 720px; }
+      .section-head { grid-template-columns: 1fr; gap: 16px; }
+      .section-head p { max-width: 600px; }
+      .why-grid, .features-grid, .engineering-grid { grid-template-columns: 1fr 1fr; }
+      .why-showcase, .split { grid-template-columns: 1fr; gap: 30px; }
+      .community-grid { grid-template-columns: 1fr; gap: 38px; }
+      .community-visual { max-width: 760px; }
+      .team-grid { grid-template-columns: repeat(3, 1fr); }
+      .final-grid { grid-template-columns: 1fr; gap: 30px; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 32px, 600px); }
+      .nav { min-height: 66px; gap: 10px; }
+      .brand small { display: none; }
+      .nav-cta { min-height: 36px; padding: 0 12px; font-size: 11px; }
+      .hero { padding-top: 52px; }
+      .hero h1 { font-size: clamp(62px, 18vw, 92px); }
+      .hero-lead { font-size: 15px; }
+      .hero-actions .btn { flex: 1; min-width: 136px; }
+      .hero-stats { grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 44px; padding: 23px 0 28px; }
+      .hero-stat strong { font-size: 25px; }
+      .browser { transform: none; }
+      .float-one { left: -4px; bottom: 32px; }
+      .float-two { right: -4px; top: 31px; }
+      .float-card { padding: 9px 10px; }
+      .float-card strong { font-size: 12px; }
+      .float-two strong { font-size: 19px; }
+      .section, .community, .final { padding-top: 70px; padding-bottom: 70px; }
+      .section-head h2, .community h2 { font-size: clamp(36px, 10vw, 48px); }
+      .why-grid, .features-grid, .engineering-grid, .proof-grid { grid-template-columns: 1fr; }
+      .why-showcase { grid-template-columns: 1fr; }
+      .split { margin-top: 34px; gap: 22px; }
+      .split-copy h3 { font-size: clamp(28px, 8vw, 36px); }
+      .why-card { min-height: 0; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .footer-top { display: block; }
+      .footer-links { margin-top: 18px; gap: 13px 22px; }
+      .footer-bottom { display: block; line-height: 1.8; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="DDL 不爆炸 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2L12 2.6z"/></svg>
+        </span>
+        <span>DDL 不爆炸<small>STUDY RHYTHM CONSOLE</small></span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#why">为什么</a>
+        <a href="#features">功能</a>
+        <a href="#community">线上社区</a>
+        <a href="#rhythm">执行与复盘</a>
+        <a href="#engineering">工程</a>
+        <a href="#team">团队</a>
+      </nav>
+      <a class="nav-cta" href="http://116.62.141.156/" target="_blank" rel="noreferrer noopener">在线体验 ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">AI 创意项目 · 本科五小组 · 2026</div>
+          <h1>DDL<br><em>不爆炸。</em></h1>
+          <p class="hero-lead">把堆在一起的截止日期，拆成今天能完成的小步；把真实投入留下来，让下一次计划更准。</p>
+          <div class="hero-actions">
+            <a class="btn btn-lime" href="http://116.62.141.156/" target="_blank" rel="noreferrer noopener">在线体验 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noreferrer noopener">GitHub 源码</a>
+          </div>
+          <div class="hero-tags">
+            <span>本地优先</span>
+            <span>规则可解释</span>
+            <span>真实线上社区</span>
+            <span>DeepSeek Harness</span>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="browser">
+            <div class="browser-bar">
+              <span class="browser-dots"><i></i><i></i><i></i></span>
+              <span class="browser-url">DDL 不爆炸 · 今日救援</span>
+            </div>
+            <img src="assets/today.jpg" alt="DDL 不爆炸 今日救援界面截图" width="1280" height="666">
+          </div>
+          <div class="float-card float-one"><small>今日核心行动</small><strong><em>4</em> 步 · 2h 30m</strong></div>
+          <div class="float-card float-two"><small>今日压力指数</small><strong><em>100</em> / 100</strong></div>
+          <span class="hero-image-label">实际界面截图 · 示例数据</span>
+        </div>
+      </div>
+      <div class="wrap hero-stats" aria-label="项目数据">
+        <div class="hero-stat"><strong>5</strong><span>位小组成员</span></div>
+        <div class="hero-stat"><strong>6</strong><span>类核心功能</span></div>
+        <div class="hero-stat"><strong>1</strong><span>个线上社区</span></div>
+        <div class="hero-stat"><strong>0</strong><span>第三方前端框架</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">WHY IT EXISTS</div><h2>不是又一个待办清单，<br>而是把计划变成下一步。</h2></div>
+          <p>焦虑通常不是因为事情多，而是不知道先做哪一步。我们把任务拆成能开始的动作，再用真实记录校准下一次计划。</p>
+        </div>
+        <div class="why-grid">
+          <article class="why-card reveal">
+            <div class="why-index">01</div>
+            <h3>任务太大，<br>所以一直不开始。</h3>
+            <p>把论文、复习和项目拆成有依赖、有完成标准的小步骤，先完成第一块，而不是等“整块时间”。</p>
+          </article>
+          <article class="why-card reveal">
+            <div class="why-index">02</div>
+            <h3>计划很漂亮，<br>但没算进真实生活。</h3>
+            <p>课表、通勤、低能量时段和返工缓冲都进入排期。计划不是理想日程，而是你实际能走完的路线。</p>
+          </article>
+          <article class="why-card reveal">
+            <div class="why-index">03</div>
+            <h3>完成之后，<br>没有留下证据。</h3>
+            <p>记录实际用时，形成行为画像和周复盘。下一次预估不再凭感觉，而是基于你自己的历史。</p>
+          </article>
+        </div>
+        <div class="audience reveal">
+          <span class="audience-label">目标用户</span>
+          <div class="audience-items">
+            <span>期末复习的大学生</span>
+            <span>论文 / 项目型学习者</span>
+            <span>想把计划落到下一步的人</span>
+            <span>想用 AI 但重视数据边界的人</span>
+          </div>
+        </div>
+        <div class="why-showcase">
+          <figure class="media-frame reveal">
+            <img src="assets/task.jpg" alt="一句话录入任务界面截图" loading="lazy" width="1280" height="666">
+            <figcaption class="media-caption"><div><strong>一句话录入 · 不再从一个空白的待办框开始</strong><span>TASK INTAKE</span></div></figcaption>
+          </figure>
+          <figure class="media-frame reveal">
+            <img src="assets/decompose.jpg" alt="任务拆解与依赖列表真实截图" loading="lazy" width="1280" height="666">
+            <figcaption class="media-caption"><div><strong>自动拆解 · 每一步都有完成标准</strong><span>DECOMPOSE</span></div></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features-section" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">THE WORKFLOW</div><h2>从一句任务，<br>走到今天的下一步。</h2></div>
+          <p>录入、拆解、排期、执行、复盘，五段节奏在同一条数据链上。</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card feature-card--lead reveal">
+            <div class="feature-num">01 / TODAY</div>
+            <h3>今日救援</h3>
+            <p>打开就是今天最值得做的 1–4 步，显示预计耗时、完成标准和压力指数。</p>
+            <span class="feature-tag">先完成下一步</span>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-num">02 / INTAKE</div>
+            <h3>一句话录入</h3>
+            <p>输入“12月20日前交传播学3000字论文”，自动识别截止、交付物和任务类型。</p>
+            <span class="feature-tag">TASK INTAKE</span>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-num">03 / SCHEDULING</div>
+            <h3>自动拆解与排期</h3>
+            <p>按模板生成带依赖的步骤，结合课表、高效时段、每日上限和返工缓冲排进时间块。</p>
+            <span class="feature-tag">SCHEDULING</span>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-num">04 / RISK</div>
+            <h3>DDL 风险雷达</h3>
+            <p>提前看见风险、未来 7 天压力、DDL 扎堆、低效时段与缓冲不足。</p>
+            <span class="feature-tag">RISK RADAR</span>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-num">05 / REVIEW</div>
+            <h3>周计划与复盘</h3>
+            <p>把一周拆成能走完的小段，记录真实用时，再用周复盘校准下一周。</p>
+            <span class="feature-tag">WEEK MAP</span>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-num">06 / COMMUNITY</div>
+            <h3>社区与 Harness</h3>
+            <p>可选学习社区发布公开计划、互相监督；DeepSeek Harness 左侧栏打开完整网页和四个学习工具。</p>
+            <span class="feature-tag">COMMUNITY / DSH</span>
+          </article>
+        </div>
+        <div class="split feature-spotlight">
+          <div class="split-copy reveal">
+            <div class="eyebrow">RISK RADAR</div>
+            <h3>提前看见 DDL 扎堆，<br>而不是等到最后一晚。</h3>
+            <p>结合未来 7 天压力、任务类型、低效时段和缓冲不足，给出可以行动的减压建议，而不是只给一个红色警告。</p>
+          </div>
+          <figure class="media-frame reveal">
+            <img src="assets/risk.jpg" alt="DDL 风险雷达真实截图" loading="lazy" width="1280" height="666">
+            <figcaption class="media-caption"><div><strong>风险雷达 · 提前看见扎堆</strong><span>RISK RADAR</span></div></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="community" id="community">
+      <div class="wrap community-grid">
+        <div class="community-copy reveal">
+          <div class="eyebrow">LIVE COMMUNITY</div>
+          <h2>把计划说出口，<br>就更容易做到。</h2>
+          <p>公开你的学习计划，找到正在做相似事情的同路人。每天打一次卡，给彼此一个具体的回应；不比较谁更自律，只比较今天有没有开始。</p>
+          <ul class="checklist">
+            <li>公开计划与阶段里程碑</li>
+            <li>监督小组、每日打卡与连续天数</li>
+            <li>评论、加油、举报与轻量治理</li>
+            <li>匿名昵称 + 社区口令，不收集真实姓名</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-lime" href="http://116.62.141.156/" target="_blank" rel="noreferrer noopener">进入线上社区 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noreferrer noopener">查看代码</a>
+          </div>
+        </div>
+        <figure class="community-visual reveal">
+          <img src="assets/community.jpg" alt="线上学习社区真实截图" loading="lazy" width="1381" height="1260">
+          <span class="community-badge">实际线上界面 · 示例数据</span>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="rhythm">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">THE WEEK</div><h2>把一周拆成<br>能走完的小段。</h2></div>
+          <p>周计划和周复盘不是两张表，而是同一套节奏：先安排，再记录，再校准。</p>
+        </div>
+        <div class="split">
+          <figure class="media-frame reveal">
+            <img src="assets/week.jpg" alt="周计划时间块真实截图" loading="lazy" width="1280" height="666">
+            <figcaption class="media-caption"><div><strong>周计划 · 深度任务进高效时段</strong><span>WEEK MAP</span></div></figcaption>
+          </figure>
+          <div class="split-copy reveal">
+            <div class="eyebrow">WEEK MAP</div>
+            <h3>深度任务，<br>进高效时段。</h3>
+            <p>课表、高效时段、每日上限和缓冲一起参与排期；碎片任务放进碎片时间，而不是把整周排成理想日程。</p>
+          </div>
+        </div>
+        <div class="split">
+          <div class="split-copy reveal">
+            <div class="eyebrow">WEEKLY REVIEW</div>
+            <h3>复盘不是打分，<br>是校准下一次。</h3>
+            <p>不用“完成了多少”责备自己，而是比较预估和实际，找到更准确的下一步。</p>
+          </div>
+          <figure class="media-frame reveal">
+            <img src="assets/review.jpg" alt="周复盘界面截图" loading="lazy" width="1280" height="666">
+            <figcaption class="media-caption"><div><strong>周复盘 · 让下一次计划更准</strong><span>WEEKLY REVIEW</span></div></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="evidence" style="padding-top:34px">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">PROOF OF PROGRESS</div><h2>每一次完成，<br>都留下证据。</h2></div>
+          <p>行为画像与完成反馈让“今天做了什么”变成下一次计划可以使用的数据。</p>
+        </div>
+        <div class="split">
+          <figure class="media-frame reveal">
+            <img src="assets/behavior.jpg" alt="行为画像界面截图" loading="lazy" width="1280" height="666">
+            <figcaption class="media-caption"><div><strong>行为画像 · 看见自己的节奏</strong><span>BEHAVIOR PROFILE</span></div></figcaption>
+          </figure>
+          <div class="split-copy reveal">
+            <div class="eyebrow">BEHAVIOR PROFILE</div>
+            <h3>看见自己的节奏。</h3>
+            <p>统计高效时段、预估偏差、任务类型和完成记录；下一次计划不靠猜测，而是基于你自己的历史。</p>
+          </div>
+        </div>
+        <div class="split">
+          <div class="split-copy reveal">
+            <div class="eyebrow">COMPLETION</div>
+            <h3>每一步，<br>都有完成标准。</h3>
+            <p>从“约 800 字”到“核对引文格式”，把模糊的结束变成可以判断的下一步，并在完成后记录实际用时。</p>
+          </div>
+          <figure class="media-frame reveal">
+            <img src="assets/complete.jpg" alt="任务完成反馈界面截图" loading="lazy" width="1280" height="666">
+            <figcaption class="media-caption"><div><strong>完成反馈 · 每一步都留下证据</strong><span>COMPLETION</span></div></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="engineering">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">ENGINEERING</div><h2>规则可解释，<br>数据留在自己手里。</h2></div>
+          <p>核心是纯前端静态网页；社区是可选的零依赖 Node 服务；DSH 插件把网页和四个学习工具接进 Harness。</p>
+        </div>
+        <div class="flow reveal" aria-label="数据处理流程">
+          <b>本地数据</b><i>→</i><b>规则引擎</b><i>→</i><b>时间块 / 风险 / 画像</b><i>→</i><b>周复盘</b>
+        </div>
+        <div class="engineering-grid">
+          <article class="eng-card reveal">
+            <h3>纯前端核心</h3>
+            <p>HTML、CSS、原生 JavaScript，无构建步骤、无第三方前端框架。任务、课表、行为记录和目标保存在浏览器 <code>localStorage</code>。</p>
+          </article>
+          <article class="eng-card reveal">
+            <h3>可选社区服务</h3>
+            <p>零依赖 Node 服务支持匿名身份、公开计划、监督小组、每日打卡、评论、加油和举报；数据使用独立 JSON 文件持久化。</p>
+          </article>
+          <article class="eng-card reveal">
+            <h3>DeepSeek Harness 插件</h3>
+            <p>左侧栏内嵌完整网页，Host 端自动启动或复用本地服务；四个工具分别做行为分析、目标预测、任务规划和 DDL 急救。</p>
+          </article>
+        </div>
+        <div class="proof-grid">
+          <article class="proof-card reveal">
+            <h3>可复现验证</h3>
+            <ul class="proof-list">
+              <li>社区回归：注册 / 登录、计划、打卡去重、评论、举报、重启持久化</li>
+              <li>前端回归：固定任务、固定课表、导入文件和单文件版</li>
+              <li>数据恢复：JSON 导出 / 导入；社区数据独立卷保存</li>
+              <li>兼容兜底：桌面主版本 + 单文件版可直接打开</li>
+            </ul>
+          </article>
+          <article class="proof-card reveal">
+            <h3>AI 工具与边界</h3>
+            <ul class="proof-list">
+              <li>主要使用 DeepSeek Harness 做开发、调试与验收</li>
+              <li>网页运行时的排期、风险和画像由本地确定性规则计算</li>
+              <li>图片 OCR 依赖浏览器能力，提供文字校对兜底</li>
+              <li>社区是适合班级 / 小团队的轻量服务，不是高并发社交平台</li>
+            </ul>
+          </article>
+        </div>
+        <div class="ai-note reveal"><strong>说明：</strong>本作品的 AI 工具为 DeepSeek Harness；Qoder 未参与实现。社区只共享用户主动发布的公开计划、打卡与评论，不读取浏览器里的任务、课表或画像。</div>
+      </div>
+    </section>
+
+    <section class="section team-section" id="team">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">FIVE PEOPLE</div><h2>五个人，<br>把一条链做出来。</h2></div>
+          <p>每个人都对应具体产出；姓名、分工和公开内容已由组员确认。</p>
+        </div>
+        <div class="team-grid">
+          <article class="team-card reveal"><div class="team-avatar">金</div><strong>金戴航</strong><p>程序制作、界面设计、插件制作、功能测试、Bug 修复与课堂展示</p><small>LEAD / BUILD</small></article>
+          <article class="team-card reveal"><div class="team-avatar">张</div><strong>张若雨</strong><p>程序说明、Bug 修改与程序测试</p><small>DOCS / QA</small></article>
+          <article class="team-card reveal"><div class="team-avatar">朱</div><strong>朱思宇</strong><p>插件研究、DeepSeek Harness 安装与配置验证</p><small>DSH INTEGRATION</small></article>
+          <article class="team-card reveal"><div class="team-avatar">齐</div><strong>齐歆萌</strong><p>展示材料、PPT 制作与视觉排版</p><small>PRESENTATION</small></article>
+          <article class="team-card reveal"><div class="team-avatar">刘</div><strong>刘沐融</strong><p>演示视频拍摄、剪辑与素材整理</p><small>DEMO VIDEO</small></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="final" id="run">
+      <div class="wrap final-grid">
+        <div class="reveal">
+          <div class="eyebrow">GET STARTED</div>
+          <h2>现在就能用，<br>从今天开始。</h2>
+          <p>线上版本和学习社区已经部署；完整代码、单文件版和测试文档也在 GitHub 仓库里。</p>
+          <div class="final-actions">
+            <a class="btn btn-lime" href="http://116.62.141.156/" target="_blank" rel="noreferrer noopener">打开在线体验 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noreferrer noopener">查看 GitHub 仓库</a>
+          </div>
+        </div>
+        <figure class="final-cover reveal">
+          <img src="assets/cover.jpg" alt="DDL 不爆炸项目封面" loading="lazy" width="1600" height="900">
+          <figcaption><span>课程作品墙封面 · 把 DDL 拆小，把今天过好</span><span>2026</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <a class="brand" href="#top">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.6l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3-6.3-2.2 6.3-2.2L12 2.6z"/></svg></span>
+            <span>DDL 不爆炸<small>STUDY RHYTHM CONSOLE</small></span>
+          </a>
+          <p>把 DDL 拆小，把今天过好。<br>AI 创意项目 · 2026 · 5 人小组。</p>
+        </div>
+        <div class="footer-links">
+          <a href="http://116.62.141.156/" target="_blank" rel="noreferrer noopener">在线体验</a>
+          <a href="https://github.com/huamiaomiaomiao/ddl-no-boom" target="_blank" rel="noreferrer noopener">GitHub 项目仓库</a>
+          <a href="#rhythm">执行与复盘</a>
+          <a href="#team">团队分工</a>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>DDL 不爆炸 · 2026-12-29</span><span>LOCAL FIRST · FIVE-PERSON PROJECT</span></div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const reveal = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        reveal.forEach((node) => io.observe(node));
+      } else {
+        reveal.forEach((node) => node.classList.add('in'));
+      }
+    })();
+  </script>
+</body>
+</html>

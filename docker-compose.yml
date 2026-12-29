@@ -1,0 +1,33 @@
+services:
+  ddl-no-boom:
+    build: .
+    container_name: ddl-no-boom
+    restart: unless-stopped
+    depends_on:
+      - community
+    ports:
+      # 服务器 80 端口被占用时，可用 WEB_PORT=8080 docker compose up -d --build
+      - "${WEB_PORT:-80}:80"
+
+  community:
+    build:
+      context: ./community-server
+    container_name: ddl-no-boom-community
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "8787"
+      SERVE_STATIC: "false"
+      TRUST_PROXY: "true"
+      COMMUNITY_TIME_ZONE: "Asia/Shanghai"
+      COMMUNITY_SEED_DEMO: "true"
+      COMMUNITY_DATA_FILE: "/app/data/community.json"
+    volumes:
+      - community_data:/app/data
+    # 只在 Docker 内部暴露给 Nginx；如需调试可临时映射 127.0.0.1:8787:8787
+    expose:
+      - "8787"
+
+volumes:
+  community_data:
+    name: ddl-no-boom-community-data

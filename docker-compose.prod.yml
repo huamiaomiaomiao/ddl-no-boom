@@ -1,0 +1,55 @@
+# 生产部署：一个公网 HTTPS 入口，前端、API、社区数据都在同一台云服务器上。
+# 用法：
+#   cp .env.example .env
+#   # 把 DDL_DOMAIN 改成你的域名，并让域名 A 记录指向服务器 IP
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# 需要安全组放行 80 和 443；Caddy 会自动申请 Let's Encrypt 证书。
+
+services:
+  web:
+    build: .
+    container_name: ddl-no-boom-web
+    restart: unless-stopped
+    expose:
+      - "80"
+    depends_on:
+      - community
+
+  community:
+    build:
+      context: ./community-server
+    container_name: ddl-no-boom-community
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "8787"
+      SERVE_STATIC: "false"
+      TRUST_PROXY: "true"
+      COMMUNITY_TIME_ZONE: "Asia/Shanghai"
+      COMMUNITY_SEED_DEMO: "${COMMUNITY_SEED_DEMO:-false}"
+      COMMUNITY_DATA_FILE: "/app/data/community.json"
+    volumes:
+      - community_data:/app/data
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: ddl-no-boom-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DDL_DOMAIN: "${DDL_DOMAIN}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  community_data:
+    name: ddl-no-boom-community-data
+  caddy_data:
+  caddy_config:

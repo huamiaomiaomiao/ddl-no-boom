@@ -1,0 +1,5 @@
+# This bundle contributes the host tools and the Web Client sidebar page.
+# The host half also starts the local DDL app + community server on 127.0.0.1:8787.
+- insert:
+    - id: dsh-plugin-ddl-coach
+      name: dsh-plugin-ddl-coach

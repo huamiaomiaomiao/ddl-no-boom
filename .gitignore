@@ -1,0 +1,16 @@
+community-server/data/
+community-server/node_modules/
+node_modules/
+.env
+.testenv/
+.dsh-test-home/
+.menu-inspect/
+.pnpm-store/
+.dsh-office-*/
+.guide-assets/
+.tmp-*
+__pycache__/
+*.pyc
+community-server/data/community.json
+*.log
+.DS_Store

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DDL 不爆炸 · 学习控制台",
+    "description": "在左侧栏内嵌完整 DDL 不爆炸网页，并读取学习历史 JSON，输出行为画像、目标可行性预测、任务拆解和 DDL 急救方案。",
+    "detail": "README.md"
+  }
+}

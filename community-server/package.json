@@ -1,0 +1,15 @@
+{
+  "name": "ddl-no-boom-community",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DDL 不爆炸社区服务：匿名学习计划、监督小组、每日打卡与评论。",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "license": "MIT"
+}

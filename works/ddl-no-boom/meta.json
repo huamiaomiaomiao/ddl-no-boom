@@ -1,0 +1,46 @@
+{
+  "assignment": "creative",
+  "level": "undergrad",
+  "type": "html",
+  "title": "DDL 不爆炸",
+  "members": [
+    {
+      "name": "金戴航",
+      "role": "程序制作、界面设计、插件制作、功能测试、Bug 修复与课堂展示"
+    },
+    {
+      "name": "张若雨",
+      "role": "程序说明、Bug 修改与程序测试"
+    },
+    {
+      "name": "朱思宇",
+      "role": "插件研究、DeepSeek Harness 安装与配置验证"
+    },
+    {
+      "name": "齐歆萌",
+      "role": "展示材料、PPT 制作与视觉排版"
+    },
+    {
+      "name": "刘沐融",
+      "role": "演示视频拍摄、剪辑与素材整理"
+    }
+  ],
+  "repo": "https://github.com/huamiaomiaomiao/ddl-no-boom",
+  "date": "2026-12-29",
+  "summary": "面向大学生的学习节奏控制台：把截止日期拆成今天能完成的小步，结合课表自动排期，并用真实投入校准下一次计划。",
+  "consent": true,
+  "tags": [
+    "学习规划",
+    "本地优先",
+    "任务拆解",
+    "DeepSeek Harness",
+    "AI Agent"
+  ],
+  "thumbnail": "assets/cover.jpg",
+  "links": [
+    {
+      "label": "在线体验",
+      "url": "http://116.62.141.156/"
+    }
+  ]
+}
